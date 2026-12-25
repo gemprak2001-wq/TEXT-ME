@@ -98,8 +98,9 @@ import {
  onSnapshot,limit
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
+/* CORRECT FIREBASE CONFIG */
 const firebaseConfig={
- apiKey:"AIzaSyD676Bldk3l98NFML78MRbkr-zHL5bsZY",
+ apiKey:"AIzaSyD676Bldk3l98NFML78MRbkr-zMhL5bsZY",
  authDomain:"text-me-d6d5.firebaseapp.com",
  projectId:"text-me-d6d5",
  storageBucket:"text-me-d6d5.firebasestorage.app",
@@ -125,8 +126,12 @@ function status(message,error=false){
 }
 function show(id){$(id).classList.remove("hidden")}
 function hide(id){$(id).classList.add("hidden")}
-function clean(value,max=2000){return String(value??"").trim().slice(0,max)}
-function validUsername(value){return /^[a-zA-Z0-9_]{3,20}$/.test(value)}
+function clean(value,max=2000){
+ return String(value??"").trim().slice(0,max);
+}
+function validUsername(value){
+ return /^[a-zA-Z0-9_]{3,20}$/.test(value);
+}
 function setImage(element,url){
  element.src=url||"";
  element.onerror=()=>element.removeAttribute("src");
@@ -135,45 +140,73 @@ function setImage(element,url){
 /* OTP LOGIN */
 function setupRecaptcha(){
  if(recaptchaVerifier)return;
- recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{
-  size:"normal",
-  callback:()=>status("Captcha verified."),
-  "expired-callback":()=>status("Captcha expired. Try again.",true)
- });
+
+ recaptchaVerifier=new RecaptchaVerifier(
+  auth,
+  "recaptcha-container",
+  {
+   size:"normal",
+   callback:()=>status("Captcha verified."),
+   "expired-callback":()=>status("Captcha expired. Try again.",true)
+  }
+ );
 }
 
 $("sendOtpBtn").onclick=async()=>{
  const phone=clean($("phone").value,20);
+
  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
   status("Country code உடன் number கொடுக்கவும். Example: +919876543210",true);
   return;
  }
+
  try{
   $("sendOtpBtn").disabled=true;
   setupRecaptcha();
-  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+
+  confirmationResult=await signInWithPhoneNumber(
+   auth,
+   phone,
+   recaptchaVerifier
+  );
+
   show("otp");
   show("verifyOtpBtn");
   status("OTP அனுப்பப்பட்டது. SMS-ல் வந்த code உள்ளிடவும்.");
+
  }catch(error){
   status("OTP error: "+error.message,true);
+
   if(recaptchaVerifier){
    try{await recaptchaVerifier.clear()}catch(e){}
    recaptchaVerifier=null;
+   $("recaptcha-container").innerHTML="";
   }
- }finally{$("sendOtpBtn").disabled=false}
+
+ }finally{
+  $("sendOtpBtn").disabled=false;
+ }
 };
 
 $("verifyOtpBtn").onclick=async()=>{
  const code=clean($("otp").value,6);
- if(code.length<6){status("சரியான OTP உள்ளிடவும்.",true);return}
+
+ if(code.length<6){
+  status("சரியான OTP உள்ளிடவும்.",true);
+  return;
+ }
+
  try{
   $("verifyOtpBtn").disabled=true;
   await confirmationResult.confirm(code);
   status("Login successful!");
+
  }catch(error){
   status("OTP verification failed: "+error.message,true);
- }finally{$("verifyOtpBtn").disabled=false}
+
+ }finally{
+  $("verifyOtpBtn").disabled=false;
+ }
 };
 
 /* PROFILE */
@@ -184,6 +217,7 @@ function fillProfileForm(profile={}){
  $("photoURL").value=profile.photoURL||"";
  setImage($("profilePic"),profile.photoURL);
 }
+
 function displayProfile(profile){
  $("myName").textContent=profile.name||"User";
  $("myUsername").textContent="@"+(profile.username||"");
@@ -199,13 +233,19 @@ async function saveProfile(){
  const bio=clean($("bio").value,160);
  const photoURL=clean($("photoURL").value,500);
 
- if(!name){status("Name கட்டாயம்.",true);return}
+ if(!name){
+  status("Name கட்டாயம்.",true);
+  return;
+ }
+
  if(!validUsername(username)){
   status("Username 3-20 characters இருக்க வேண்டும். Letters, numbers, underscore மட்டும்.",true);
   return;
  }
+
  if(photoURL&&!/^https?:\/\/\S+$/i.test(photoURL)){
-  status("சரியான photo URL கொடுக்கவும்.",true);return;
+  status("சரியான photo URL கொடுக்கவும்.",true);
+  return;
  }
 
  const userRef=doc(db,"users",currentUser.uid);
@@ -215,9 +255,11 @@ async function saveProfile(){
 
  try{
   $("saveProfileBtn").disabled=true;
+
   await runTransaction(db,async tx=>{
    const userSnap=await tx.get(userRef);
    const newSnap=await tx.get(newRef);
+
    let oldSnap=null;
 
    if(oldRef&&oldUsername!==username){
@@ -230,30 +272,53 @@ async function saveProfile(){
 
    const data={
     uid:currentUser.uid,
-    name,username,bio,photoURL,
+    name,
+    username,
+    bio,
+    photoURL,
     phone:currentUser.phoneNumber||"",
     updatedAt:serverTimestamp()
    };
-   if(!userSnap.exists())data.createdAt=serverTimestamp();
+
+   if(!userSnap.exists()){
+    data.createdAt=serverTimestamp();
+   }
 
    tx.set(userRef,data,{merge:true});
    tx.set(newRef,{uid:currentUser.uid,username});
 
-   if(oldRef&&oldUsername!==username&&oldSnap?.exists()
-      &&oldSnap.data().uid===currentUser.uid){
+   if(
+    oldRef&&
+    oldUsername!==username&&
+    oldSnap?.exists()&&
+    oldSnap.data().uid===currentUser.uid
+   ){
     tx.delete(oldRef);
    }
   });
 
-  currentProfile={uid:currentUser.uid,name,username,bio,photoURL};
+  currentProfile={
+   uid:currentUser.uid,
+   name,
+   username,
+   bio,
+   photoURL
+  };
+
   displayProfile(currentProfile);
   hide("profileBox");
+  hide("cancelEditBtn");
   show("appBox");
   status("Profile saved successfully!");
+
  }catch(error){
   status("Profile save failed: "+error.message,true);
- }finally{$("saveProfileBtn").disabled=false}
+
+ }finally{
+  $("saveProfileBtn").disabled=false;
+ }
 }
+
 $("saveProfileBtn").onclick=saveProfile;
 
 $("photoURL").addEventListener("input",()=>{
@@ -267,6 +332,7 @@ $("editProfileBtn").onclick=()=>{
  show("profileBox");
  show("cancelEditBtn");
 };
+
 $("cancelEditBtn").onclick=()=>{
  hide("profileBox");
  hide("cancelEditBtn");
@@ -289,6 +355,7 @@ function startMessages(){
 
   snapshot.docs.reverse().forEach(messageDoc=>{
    const data=messageDoc.data();
+
    const item=document.createElement("div");
    item.className="message";
 
@@ -307,19 +374,30 @@ function startMessages(){
    item.append(author,content,time);
    box.appendChild(item);
   });
+
   box.scrollTop=box.scrollHeight;
- },error=>status("Message loading failed: "+error.message,true));
+
+ },error=>{
+  status("Message loading failed: "+error.message,true);
+ });
 }
 
 $("sendBtn").onclick=async()=>{
  if(!currentUser||!currentProfile){
-  status("முதலில் profile complete செய்யவும்.",true);return;
+  status("முதலில் profile complete செய்யவும்.",true);
+  return;
  }
+
  const text=clean($("messageInput").value,2000);
- if(!text){status("Message காலியாக இருக்கக்கூடாது.",true);return}
+
+ if(!text){
+  status("Message காலியாக இருக்கக்கூடாது.",true);
+  return;
+ }
 
  try{
   $("sendBtn").disabled=true;
+
   await addDoc(collection(db,"globalMessages"),{
    uid:currentUser.uid,
    name:clean(currentProfile.name,40)||"User",
@@ -327,11 +405,16 @@ $("sendBtn").onclick=async()=>{
    text,
    createdAt:serverTimestamp()
   });
+
   $("messageInput").value="";
   status("Message sent!");
+
  }catch(error){
   status("Message failed: "+error.message,true);
- }finally{$("sendBtn").disabled=false}
+
+ }finally{
+  $("sendBtn").disabled=false;
+ }
 };
 
 $("messageInput").addEventListener("keydown",event=>{
@@ -344,6 +427,7 @@ $("messageInput").addEventListener("keydown",event=>{
 /* LOGIN STATE */
 onAuthStateChanged(auth,async user=>{
  currentUser=user;
+
  hide("loginBox");
  hide("profileBox");
  hide("appBox");
@@ -363,6 +447,7 @@ onAuthStateChanged(auth,async user=>{
 
  try{
   status("Loading profile...");
+
   const userRef=doc(db,"users",user.uid);
   const snap=await getDoc(userRef);
 
@@ -383,6 +468,7 @@ onAuthStateChanged(auth,async user=>{
    show("logoutBtn");
    startMessages();
    status("Welcome to TEXT ME!");
+
   }else{
    currentProfile=null;
    $("profileHeading").textContent="Create your profile";
@@ -391,6 +477,7 @@ onAuthStateChanged(auth,async user=>{
    show("logoutBtn");
    status("உங்கள் profile உருவாக்கவும்.");
   }
+
  }catch(error){
   status("Profile loading failed: "+error.message,true);
  }
@@ -398,8 +485,12 @@ onAuthStateChanged(auth,async user=>{
 
 /* LOGOUT */
 $("logoutBtn").onclick=async()=>{
- try{await signOut(auth);status("Logged out.")}
- catch(error){status("Logout failed: "+error.message,true)}
+ try{
+  await signOut(auth);
+  status("Logged out.");
+ }catch(error){
+  status("Logout failed: "+error.message,true);
+ }
 };
 </script>
 </body>
