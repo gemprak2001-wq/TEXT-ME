@@ -30,6 +30,8 @@ textarea{min-height:75px;resize:vertical}
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1;min-width:0}
 .status{font-size:13px;color:#ccc;min-height:20px;margin-top:8px}
+#recaptcha-container{min-height:78px;margin:10px 0;display:block}
+#recaptcha-container iframe{max-width:100%}
 .avatar{width:75px;height:75px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #777;cursor:pointer}
 .profile-top{display:flex;align-items:center;gap:15px;margin-bottom:15px}
 .photo-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:20px}
@@ -189,14 +191,63 @@ currentProfile.photoUrl='';setPhoto($('chatPhoto'),'');setPhoto($('previewPhoto'
 }catch(e){status('chatStatus','Could not remove photo: '+e.message)}
 };
 
-/* PHONE LOGIN */
-window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{size:'normal'});
+/* PHONE LOGIN - render reCAPTCHA safely and show any setup errors */
+let recaptchaVerifier=null,recaptchaWidgetId=null,recaptchaReady=false;
+function initRecaptcha(){
+  try{
+    if(!window.firebase || !firebase.auth || !firebase.auth.RecaptchaVerifier){
+      status('loginStatus','Firebase Auth did not load. Refresh the page and try again.');
+      return;
+    }
+    recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{
+      size:'normal',
+      callback:()=>status('loginStatus','Robot check complete. Tap Send OTP.'),
+      'expired-callback':()=>{recaptchaReady=false;status('loginStatus','Robot check expired. Please tick it again.')}
+    });
+    recaptchaVerifier.render().then(id=>{
+      recaptchaWidgetId=id;recaptchaReady=true;
+      status('loginStatus','Complete the robot check, then tap Send OTP.');
+    }).catch(err=>{
+      recaptchaReady=false;
+      status('loginStatus','Robot check could not load: '+(err.message||err));
+      console.error('reCAPTCHA render error:',err);
+    });
+  }catch(err){
+    recaptchaReady=false;
+    status('loginStatus','Robot check setup failed: '+(err.message||err));
+    console.error('reCAPTCHA setup error:',err);
+  }
+}
+initRecaptcha();
 $('sendOtp').onclick=async()=>{
-const phone=$('phone').value.trim();if(!/^\+[1-9]\d{7,14}$/.test(phone)){status('loginStatus','Enter valid phone number with country code.');return}
-try{status('loginStatus','Sending OTP...');confirmation=await auth.signInWithPhoneNumber(phone,window.recaptchaVerifier);$('otpArea').classList.remove('hidden');status('loginStatus','OTP sent. Check your SMS.')}
-catch(e){status('loginStatus',e.message)}
+  const phone=$('phone').value.trim();
+  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+    status('loginStatus','Enter valid phone number with country code, e.g. +91XXXXXXXXXX.');return;
+  }
+  if(!recaptchaVerifier || !recaptchaReady){
+    status('loginStatus','Robot check is still loading or unavailable. Refresh once; if it still fails, check Firebase authorized domains.');return;
+  }
+  const btn=$('sendOtp');btn.disabled=true;
+  try{
+    status('loginStatus','Sending OTP...');
+    confirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
+    $('otpArea').classList.remove('hidden');
+    status('loginStatus','OTP sent. Check your SMS.');
+  }catch(e){
+    status('loginStatus','OTP failed: '+(e.message||e));
+    console.error('Phone sign-in error:',e);
+    try{if(window.grecaptcha && recaptchaWidgetId!==null)grecaptcha.reset(recaptchaWidgetId)}catch(resetError){console.warn(resetError)}
+  }finally{btn.disabled=false;}
 };
-$('verifyOtp').onclick=async()=>{try{if(!confirmation)throw new Error('Please request OTP first.');await confirmation.confirm($('otp').value.trim());status('loginStatus','Phone verified!')}catch(e){status('loginStatus','Verification failed: '+e.message)}};
+$('verifyOtp').onclick=async()=>{
+  try{
+    if(!confirmation)throw new Error('Please request OTP first.');
+    const code=$('otp').value.trim();
+    if(!/^\d{6}$/.test(code))throw new Error('Enter the 6-digit OTP.');
+    await confirmation.confirm(code);
+    status('loginStatus','Phone verified!');
+  }catch(e){status('loginStatus','Verification failed: '+e.message)}
+};
 
 /* PROFILE */
 async function loadProfile(user){
@@ -273,29 +324,4 @@ const info=document.createElement('div');info.className='item-main';
 const name=document.createElement('strong');name.textContent=f.username||'TEXT ME member';
 const pres=document.createElement('span');pres.className='presence';pres.setAttribute('data-presence-uid',doc.id);pres.textContent=getPresenceText(doc.id);
 info.append(name,pres);const actions=document.createElement('div');actions.className='item-actions';
-const chat=document.createElement('button');chat.textContent='Chat';chat.onclick=()=>openPrivateChat({uid:doc.id,username:f.username||'TEXT ME member'});
-actions.append(chat);row.append(info,actions);box.append(row);
-}
-updatePresenceDisplay();
-},e=>{$('friendList').innerHTML='<p class="empty">Friends error: '+escapeHtml(e.message)+'</p>'});
-requestsUnsub=db.collection('friendRequests').where('receiverId','==',uid).onSnapshot(snap=>{
-const box=$('requestList');box.innerHTML='';const pending=snap.docs.filter(d=>d.data().status==='pending');
-if(!pending.length){box.innerHTML='<p class="empty">No pending friend requests.</p>';return}
-pending.forEach(doc=>{
-const r=doc.data(),row=document.createElement('div');row.className='item';const info=document.createElement('div');info.className='item-main';
-const name=document.createElement('strong');name.textContent=r.senderUsername||'TEXT ME member';const phone=document.createElement('span');phone.className='muted';phone.textContent=r.senderPhone||'';
-info.append(name,phone);const actions=document.createElement('div');actions.className='item-actions';
-const accept=document.createElement('button');accept.textContent='Accept';accept.onclick=()=>acceptRequest(doc.id,r);
-const reject=document.createElement('button');reject.textContent='Reject';reject.className='danger';reject.onclick=()=>rejectRequest(doc.id);
-actions.append(accept,reject);row.append(info,actions);box.append(row);
-});
-},e=>{$('requestList').innerHTML='<p class="empty">Requests error: '+escapeHtml(e.message)+'</p>'});
-}
-$('searchFriends').onclick=async()=>{
-const term=$('friendSearch').value.trim(),box=$('searchResults');box.innerHTML='';
-if(!term){box.innerHTML='<p class="empty">Enter a username or phone number.</p>';return}
-if(!auth.currentUser)return;
-try{
-let snap;
-if(term.startsWith('+'))snap=await db.collection('users').where('phone','==',term).limit(10).get();
-else snap=await db.collection('users').where('u
+const chat=document.createElement('button');chat.textContent='Chat';chat.onclick=()=>open
