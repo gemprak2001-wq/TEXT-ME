@@ -3,758 +3,404 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TEXT ME</title>
-
 <style>
-:root {
-  --bg:#000000;
-  --panel:#111111;
-  --panel2:#1c1c1c;
-  --white:#ffffff;
-  --muted:#999999;
-  --line:#303030;
-}
-
-* {box-sizing:border-box}
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--white);
-  font-family:Arial,sans-serif;
-}
-
-button,input,textarea {font:inherit}
-
-button {
-  cursor:pointer;
-  border:1px solid white;
-  border-radius:10px;
-  padding:13px;
-  background:white;
-  color:black;
-  font-weight:bold;
-}
-
-input,textarea {
-  width:100%;
-  padding:14px;
-  background:var(--panel2);
-  border:1px solid var(--line);
-  color:white;
-  border-radius:10px;
-  outline:none;
-}
-
-input:focus,textarea:focus {
-  border-color:white;
-}
-
-.hidden {display:none!important}
-
-.screen {
-  width:100%;
-  max-width:500px;
-  min-height:100vh;
-  margin:auto;
-  padding:22px;
-}
-
-.logo {
-  color:white;
-  font-size:36px;
-  font-weight:900;
-  letter-spacing:3px;
-  text-align:center;
-  margin:35px 0 8px;
-}
-
-.sub {
-  text-align:center;
-  color:var(--muted);
-  margin-bottom:35px;
-}
-
-.card {
-  background:var(--panel);
-  border:1px solid var(--line);
-  border-radius:17px;
-  padding:20px;
-  margin:15px 0;
-}
-
-h2 {font-size:21px}
-
-.field {margin:14px 0}
-
-.field label {
-  display:block;
-  color:var(--muted);
-  margin-bottom:8px;
-  font-size:13px;
-}
-
-.full {width:100%}
-
-.status {
-  text-align:center;
-  color:var(--muted);
-  font-size:13px;
-  margin:12px 0;
-}
-
-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:15px 0;
-  border-bottom:1px solid var(--line);
-}
-
-header .brand {
-  font-size:25px;
-  font-weight:900;
-  color:white;
-  letter-spacing:2px;
-}
-
-.avatar {
-  width:45px;
-  height:45px;
-  border-radius:50%;
-  object-fit:cover;
-  background:#333;
-}
-
-.tabs {
-  display:flex;
-  gap:8px;
-  margin:18px 0;
-}
-
-.tabs button {
-  flex:1;
-  background:var(--panel2);
-  color:white;
-  border:1px solid var(--line);
-  font-size:12px;
-}
-
-.tabs button.active {
-  background:white;
-  color:black;
-}
-
-.section-title {
-  font-size:17px;
-  font-weight:bold;
-  margin:20px 0 12px;
-}
-
-.chatbox {
-  height:45vh;
-  overflow-y:auto;
-  padding:12px;
-  background:#090909;
-  border-radius:12px;
-  border:1px solid var(--line);
-}
-
-.message {
-  background:#242424;
-  padding:11px;
-  border-radius:12px;
-  margin:9px 0;
-  max-width:85%;
-  overflow-wrap:anywhere;
-}
-
-.message.mine {
-  background:#ffffff;
-  color:#000000;
-  margin-left:auto;
-}
-
-.message small {
-  display:block;
-  color:#aaa;
-  font-size:11px;
-  margin-bottom:5px;
-}
-
-.message.mine small {color:#555}
-
-.sendrow {
-  display:flex;
-  gap:8px;
-  margin-top:10px;
-}
-
-.sendrow input {
-  flex:1;
-  min-width:0;
-}
-
-.sendrow button {width:65px}
-
-.userrow {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  background:var(--panel);
-  border-radius:12px;
-  padding:12px;
-  margin:9px 0;
-}
-
-.userrow .info {
-  flex:1;
-  min-width:0;
-}
-
-.userrow p {
-  margin:5px 0;
-  color:var(--muted);
-  font-size:12px;
-}
-
-#toast {
-  position:fixed;
-  bottom:20px;
-  left:50%;
-  transform:translateX(-50%);
-  background:#222;
-  color:white;
-  padding:13px 20px;
-  border-radius:12px;
-  display:none;
-  z-index:10;
-  max-width:90%;
-}
-
-a {color:white}
+:root{--bg:#080808;--panel:#151515;--white:#fff;--muted:#aaa;--line:#303030}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{padding:17px;background:#101010;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px;color:#fff}
+.logo .me{background:#fff;color:#000;padding:4px 7px;margin-left:5px;border-radius:4px}
+main{max-width:650px;margin:auto;padding:15px}
+.card{background:var(--panel);padding:18px;border-radius:14px;margin:15px 0;border:1px solid #252525}
+h2{font-size:19px;margin:0 0 15px}
+input,textarea,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:1px solid var(--line);background:#090909;color:white;font-size:15px}
+textarea{resize:vertical;min-height:75px}
+button{background:#fff;color:#000;border:0;font-weight:bold;cursor:pointer}
+button.secondary{background:#292929;color:white}
+button:disabled{opacity:.5}
+.hidden{display:none!important}
+.muted{color:var(--muted);font-size:13px}
+#status{padding:10px;color:#fff;white-space:pre-wrap}
+.message{padding:12px;background:#202020;border-radius:10px;margin:9px 0;overflow-wrap:anywhere}
+.message b{color:#fff}
+.message small{display:block;color:var(--muted);margin-top:5px}
+#messages{max-height:48vh;overflow:auto}
+.row{display:flex;gap:10px;align-items:center}
+#profilePic,#myPic{width:60px;height:60px;border-radius:50%;object-fit:cover;background:#333}
 </style>
 </head>
-
 <body>
 
-<div id="loginScreen" class="screen">
-  <div class="logo">TEXT ME</div>
-  <div class="sub">Connect. Chat. Share.</div>
+<header>
+  <div class="logo"><span>TEXT</span><span class="me">ME</span></div>
+  <button id="logoutBtn" class="secondary hidden" style="width:auto">Logout</button>
+</header>
 
-  <div class="card">
-    <h2>Welcome Back 👋</h2>
-    <p style="color:var(--muted)">Login with your mobile number</p>
+<main>
+  <div id="status">Loading...</div>
 
-    <div class="field">
-      <label>Mobile Number</label>
-      <input id="phone" type="tel" placeholder="+91 9876543210">
-    </div>
-
+  <section id="loginBox" class="card hidden">
+    <h2>Login to TEXT ME</h2>
+    <input id="phone" type="tel" placeholder="Phone number with country code (+91...)">
     <div id="recaptcha-container"></div>
-
-    <button id="sendOtp" class="full">SEND OTP</button>
-
-    <div id="otpArea" class="hidden">
-      <div class="field">
-        <label>Enter OTP</label>
-        <input id="otp" type="number" placeholder="6 digit OTP">
-      </div>
-      <button id="verifyOtp" class="full">VERIFY OTP</button>
-    </div>
-
-    <div id="loginStatus" class="status"></div>
-  </div>
-</div>
-
-<div id="profileScreen" class="screen hidden">
-  <div class="logo">TEXT ME</div>
-  <div class="sub">Create your profile</div>
-
-  <div class="card">
-    <div class="field">
-      <label>Your Name</label>
-      <input id="profileName" placeholder="Enter your name">
-    </div>
-
-    <div class="field">
-      <label>Username</label>
-      <input id="username" placeholder="@username">
-    </div>
-
-    <div class="field">
-      <label>Profile Photo URL</label>
-      <input id="photoURL" placeholder="https://example.com/photo.jpg">
-    </div>
-
-    <div class="field">
-      <label>Bio</label>
-      <textarea id="bio" placeholder="Tell something about yourself"></textarea>
-    </div>
-
-    <button id="saveProfile" class="full">CREATE PROFILE</button>
-    <div id="profileStatus" class="status"></div>
-  </div>
-</div>
-
-<div id="appScreen" class="screen hidden">
-
-  <header>
-    <div class="brand">TEXT ME</div>
-    <img id="myAvatar" class="avatar" alt="Profile">
-  </header>
-
-  <div class="tabs">
-    <button class="active" data-tab="chats">CHATS</button>
-    <button data-tab="people">PEOPLE</button>
-    <button data-tab="profile">PROFILE</button>
-  </div>
-
-  <section id="chatsSection">
-    <div class="section-title">GLOBAL CHAT</div>
-    <p style="color:var(--muted);font-size:12px">
-      Public room – messages are visible to all signed-in users.
-    </p>
-
-    <div id="chatBox" class="chatbox"></div>
-
-    <div class="sendrow">
-      <input id="messageInput" placeholder="Type a message...">
-      <button id="sendMessage">➤</button>
-    </div>
+    <button id="sendOtpBtn">Send OTP</button>
+    <input id="otp" type="number" placeholder="Enter OTP" class="hidden">
+    <button id="verifyOtpBtn" class="hidden">Verify OTP</button>
   </section>
 
-  <section id="peopleSection" class="hidden">
-    <div class="section-title">FIND PEOPLE</div>
-    <input id="searchUser" placeholder="Search username...">
-    <div id="peopleList"></div>
+  <section id="profileBox" class="card hidden">
+    <h2 id="profileHeading">Create your profile</h2>
+    <div class="row">
+      <img id="profilePic" alt="Profile photo">
+      <span class="muted">Profile photo URL கீழே கொடுக்கவும்.</span>
+    </div>
+    <input id="photoURL" type="url" placeholder="Profile photo URL (optional)">
+    <input id="name" maxlength="40" placeholder="Your name">
+    <input id="username" maxlength="20" placeholder="Username (example: arun123)">
+    <textarea id="bio" maxlength="160" placeholder="About you"></textarea>
+    <button id="saveProfileBtn">Save Profile</button>
+    <button id="cancelEditBtn" class="secondary hidden">Cancel</button>
   </section>
 
-  <section id="myProfileSection" class="hidden">
-    <div class="section-title">MY PROFILE</div>
+  <section id="appBox" class="hidden">
     <div class="card">
-      <img id="profileAvatar" class="avatar"
-      style="width:80px;height:80px" alt="Profile">
-      <h2 id="displayName"></h2>
-      <p id="displayUsername"></p>
-      <p id="displayBio" style="color:var(--muted)"></p>
-      <p id="displayPhone" style="color:var(--muted)"></p>
-      <button id="logout" class="full">LOG OUT</button>
+      <div class="row">
+        <img id="myPic" alt="My profile">
+        <div>
+          <b id="myName"></b>
+          <div class="muted" id="myUsername"></div>
+          <div class="muted" id="myBio"></div>
+        </div>
+      </div>
+      <button class="secondary" id="editProfileBtn">Edit Profile</button>
+    </div>
+
+    <div class="card">
+      <h2>Global Chat</h2>
+      <div id="messages"></div>
+      <textarea id="messageInput" maxlength="2000" placeholder="Type a message..."></textarea>
+      <button id="sendBtn">Send Message</button>
     </div>
   </section>
-
-</div>
-
-<div id="toast"></div>
+</main>
 
 <script type="module">
-
-import {initializeApp}
-from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {
- getAuth,
- RecaptchaVerifier,
- signInWithPhoneNumber,
- onAuthStateChanged,
- signOut
+ getAuth,RecaptchaVerifier,signInWithPhoneNumber,
+ onAuthStateChanged,signOut
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-
 import {
- getFirestore,
- doc,
- getDoc,
- setDoc,
- collection,
- addDoc,
- query,
- orderBy,
- limit,
- onSnapshot,
- serverTimestamp,
- where,
- getDocs
+ getFirestore,doc,getDoc,runTransaction,
+ collection,addDoc,serverTimestamp,query,orderBy,
+ onSnapshot,limit
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-const firebaseConfig = {
- apiKey: "AIzaSyD676Bldk3l98NFML78MRbkr-zMhL5bsZY",
- authDomain: "text-me-d6d5d.firebaseapp.com",
- projectId: "text-me-d6d5d",
- storageBucket: "text-me-d6d5d.firebasestorage.app",
- messagingSenderId: "569174258565",
- appId: "1:569174258565:web:22e79401140dd99de3caec",
- measurementId: "G-RT7D5K48WR"
+const firebaseConfig={
+ apiKey:"AIzaSyD676Bldk3l98NFML78MRbkr-zHL5bsZY",
+ authDomain:"text-me-d6d5.firebaseapp.com",
+ projectId:"text-me-d6d5",
+ storageBucket:"text-me-d6d5.firebasestorage.app",
+ messagingSenderId:"569174258565",
+ appId:"1:569174258565:web:22e79401140dd99de3caec",
+ measurementId:"G-RT7D5K48WR"
 };
 
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-const db = getFirestore(app);
+const app=initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const db=getFirestore(app);
+const $=id=>document.getElementById(id);
 
-let confirmationResult = null;
-let currentUser = null;
-let currentProfile = null;
-let recaptcha = null;
-let unsubscribeChat = null;
+let currentUser=null;
+let currentProfile=null;
+let confirmationResult=null;
+let recaptchaVerifier=null;
+let unsubscribeMessages=null;
 
-const $ = id => document.getElementById(id);
-
-function toast(message) {
- const el=$("toast");
- el.textContent=message;
- el.style.display="block";
- setTimeout(()=>el.style.display="none",3500);
+function status(message,error=false){
+ $("status").textContent=message;
+ $("status").style.color=error?"#ff7777":"#fff";
+}
+function show(id){$(id).classList.remove("hidden")}
+function hide(id){$(id).classList.add("hidden")}
+function clean(value,max=2000){return String(value??"").trim().slice(0,max)}
+function validUsername(value){return /^[a-zA-Z0-9_]{3,20}$/.test(value)}
+function setImage(element,url){
+ element.src=url||"";
+ element.onerror=()=>element.removeAttribute("src");
 }
 
-function showScreen(id) {
- ["loginScreen","profileScreen","appScreen"].forEach(x=>{
-  $(x).classList.add("hidden");
+/* OTP LOGIN */
+function setupRecaptcha(){
+ if(recaptchaVerifier)return;
+ recaptchaVerifier=new RecaptchaVerifier(auth,"recaptcha-container",{
+  size:"normal",
+  callback:()=>status("Captcha verified."),
+  "expired-callback":()=>status("Captcha expired. Try again.",true)
  });
- $(id).classList.remove("hidden");
 }
 
-function setStatus(id,message) {
- $(id).textContent=message;
-}
-
-function safeImage(url) {
- return typeof url==="string" && /^https:\/\//i.test(url)
- ? url : "";
-}
-
-// OTP LOGIN
-
-$("sendOtp").addEventListener("click",async()=>{
- const phone=$("phone").value.trim();
-
+$("sendOtpBtn").onclick=async()=>{
+ const phone=clean($("phone").value,20);
  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  setStatus("loginStatus","Enter number with country code. Example: +919876543210");
+  status("Country code உடன் number கொடுக்கவும். Example: +919876543210",true);
   return;
  }
-
- try {
-  $("sendOtp").disabled=true;
-  setStatus("loginStatus","Sending OTP...");
-
-  if(!recaptcha) {
-   recaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{});
+ try{
+  $("sendOtpBtn").disabled=true;
+  setupRecaptcha();
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptchaVerifier);
+  show("otp");
+  show("verifyOtpBtn");
+  status("OTP அனுப்பப்பட்டது. SMS-ல் வந்த code உள்ளிடவும்.");
+ }catch(error){
+  status("OTP error: "+error.message,true);
+  if(recaptchaVerifier){
+   try{await recaptchaVerifier.clear()}catch(e){}
+   recaptchaVerifier=null;
   }
+ }finally{$("sendOtpBtn").disabled=false}
+};
 
-  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptcha);
-
-  $("otpArea").classList.remove("hidden");
-  setStatus("loginStatus","OTP sent successfully!");
-
- } catch(error) {
-  console.error(error);
-  setStatus("loginStatus",error.message);
-
-  if(recaptcha) {
-   recaptcha.clear();
-   recaptcha=null;
-  }
- } finally {
-  $("sendOtp").disabled=false;
- }
-});
-
-// VERIFY OTP
-
-$("verifyOtp").addEventListener("click",async()=>{
- const code=$("otp").value.trim();
-
- if(!/^\d{6}$/.test(code)){
-  setStatus("loginStatus","Enter valid 6 digit OTP");
-  return;
- }
-
- try {
-  $("verifyOtp").disabled=true;
+$("verifyOtpBtn").onclick=async()=>{
+ const code=clean($("otp").value,6);
+ if(code.length<6){status("சரியான OTP உள்ளிடவும்.",true);return}
+ try{
+  $("verifyOtpBtn").disabled=true;
   await confirmationResult.confirm(code);
-  setStatus("loginStatus","Login successful!");
- } catch(error) {
-  console.error(error);
-  setStatus("loginStatus","OTP verification failed: "+error.message);
- } finally {
-  $("verifyOtp").disabled=false;
- }
-});
+  status("Login successful!");
+ }catch(error){
+  status("OTP verification failed: "+error.message,true);
+ }finally{$("verifyOtpBtn").disabled=false}
+};
 
-// AUTH
-
-onAuthStateChanged(auth,async user=>{
- currentUser=user;
-
- if(!user){
-  cleanup();
-  showScreen("loginScreen");
-  return;
- }
-
- try {
-  const snap=await getDoc(doc(db,"users",user.uid));
-
-  if(snap.exists()){
-   currentProfile=snap.data();
-   openApp();
-  } else {
-   showScreen("profileScreen");
-  }
- } catch(error) {
-  console.error(error);
-  toast("Database error: "+error.message);
- }
-});
-
-// CREATE PROFILE
-
-$("saveProfile").addEventListener("click",async()=>{
- const name=$("profileName").value.trim();
- let username=$("username").value.trim().toLowerCase();
- const bio=$("bio").value.trim();
- const photo=safeImage($("photoURL").value.trim());
-
- username=username.replace(/^@/,"");
-
- if(!name || !/^[a-z0-9_]{3,20}$/.test(username)){
-  setStatus("profileStatus","Enter name and valid username");
-  return;
- }
-
- try {
-  $("saveProfile").disabled=true;
-  setStatus("profileStatus","Creating profile...");
-
-  const usernameRef=doc(db,"usernames",username);
-  const usernameSnap=await getDoc(usernameRef);
-
-  if(usernameSnap.exists()){
-   setStatus("profileStatus","Username already taken");
-   return;
-  }
-
-  const profile={
-   uid:currentUser.uid,
-   name,
-   username,
-   bio,
-   photoURL:photo,
-   phone:currentUser.phoneNumber || "",
-   createdAt:serverTimestamp()
-  };
-
-  await setDoc(doc(db,"users",currentUser.uid),profile);
-  await setDoc(usernameRef,{uid:currentUser.uid});
-
-  currentProfile=profile;
-  openApp();
-
- } catch(error) {
-  console.error(error);
-  setStatus("profileStatus",error.message);
- } finally {
-  $("saveProfile").disabled=false;
- }
-});
-
-// OPEN APP
-
-function openApp(){
- showScreen("appScreen");
-
- const photo=safeImage(currentProfile?.photoURL);
- const placeholder="https://placehold.co/100x100/222/fff?text=TM";
-
- $("myAvatar").src=photo || placeholder;
- $("profileAvatar").src=photo || placeholder;
-
- $("displayName").textContent=currentProfile?.name || "";
- $("displayUsername").textContent="@"+(currentProfile?.username || "");
- $("displayBio").textContent=currentProfile?.bio || "";
- $("displayPhone").textContent=currentProfile?.phone || "";
-
- startChat();
+/* PROFILE */
+function fillProfileForm(profile={}){
+ $("name").value=profile.name||"";
+ $("username").value=profile.username||"";
+ $("bio").value=profile.bio||"";
+ $("photoURL").value=profile.photoURL||"";
+ setImage($("profilePic"),profile.photoURL);
+}
+function displayProfile(profile){
+ $("myName").textContent=profile.name||"User";
+ $("myUsername").textContent="@"+(profile.username||"");
+ $("myBio").textContent=profile.bio||"";
+ setImage($("myPic"),profile.photoURL);
 }
 
-// NAVIGATION
+async function saveProfile(){
+ if(!currentUser)return;
 
-document.querySelectorAll("[data-tab]").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
-  button.classList.add("active");
+ const name=clean($("name").value,40);
+ const username=clean($("username").value,20).toLowerCase();
+ const bio=clean($("bio").value,160);
+ const photoURL=clean($("photoURL").value,500);
 
-  $("chatsSection").classList.add("hidden");
-  $("peopleSection").classList.add("hidden");
-  $("myProfileSection").classList.add("hidden");
+ if(!name){status("Name கட்டாயம்.",true);return}
+ if(!validUsername(username)){
+  status("Username 3-20 characters இருக்க வேண்டும். Letters, numbers, underscore மட்டும்.",true);
+  return;
+ }
+ if(photoURL&&!/^https?:\/\/\S+$/i.test(photoURL)){
+  status("சரியான photo URL கொடுக்கவும்.",true);return;
+ }
 
-  const tab=button.dataset.tab;
+ const userRef=doc(db,"users",currentUser.uid);
+ const newRef=doc(db,"usernames",username);
+ const oldUsername=currentProfile?.username||"";
+ const oldRef=oldUsername?doc(db,"usernames",oldUsername):null;
 
-  if(tab==="chats") $("chatsSection").classList.remove("hidden");
-  if(tab==="people") $("peopleSection").classList.remove("hidden");
-  if(tab==="profile") $("myProfileSection").classList.remove("hidden");
- });
+ try{
+  $("saveProfileBtn").disabled=true;
+  await runTransaction(db,async tx=>{
+   const userSnap=await tx.get(userRef);
+   const newSnap=await tx.get(newRef);
+   let oldSnap=null;
+
+   if(oldRef&&oldUsername!==username){
+    oldSnap=await tx.get(oldRef);
+   }
+
+   if(newSnap.exists()&&newSnap.data().uid!==currentUser.uid){
+    throw new Error("இந்த Username ஏற்கனவே பயன்படுத்தப்படுகிறது.");
+   }
+
+   const data={
+    uid:currentUser.uid,
+    name,username,bio,photoURL,
+    phone:currentUser.phoneNumber||"",
+    updatedAt:serverTimestamp()
+   };
+   if(!userSnap.exists())data.createdAt=serverTimestamp();
+
+   tx.set(userRef,data,{merge:true});
+   tx.set(newRef,{uid:currentUser.uid,username});
+
+   if(oldRef&&oldUsername!==username&&oldSnap?.exists()
+      &&oldSnap.data().uid===currentUser.uid){
+    tx.delete(oldRef);
+   }
+  });
+
+  currentProfile={uid:currentUser.uid,name,username,bio,photoURL};
+  displayProfile(currentProfile);
+  hide("profileBox");
+  show("appBox");
+  status("Profile saved successfully!");
+ }catch(error){
+  status("Profile save failed: "+error.message,true);
+ }finally{$("saveProfileBtn").disabled=false}
+}
+$("saveProfileBtn").onclick=saveProfile;
+
+$("photoURL").addEventListener("input",()=>{
+ setImage($("profilePic"),$("photoURL").value.trim());
 });
 
-// REAL TIME CHAT
+$("editProfileBtn").onclick=()=>{
+ $("profileHeading").textContent="Edit Profile";
+ fillProfileForm(currentProfile);
+ hide("appBox");
+ show("profileBox");
+ show("cancelEditBtn");
+};
+$("cancelEditBtn").onclick=()=>{
+ hide("profileBox");
+ hide("cancelEditBtn");
+ show("appBox");
+};
 
-function startChat(){
- if(unsubscribeChat) unsubscribeChat();
+/* GLOBAL CHAT */
+function startMessages(){
+ if(unsubscribeMessages)unsubscribeMessages();
 
- const messages=query(
+ const q=query(
   collection(db,"globalMessages"),
-  orderBy("createdAt","asc"),
+  orderBy("createdAt","desc"),
   limit(100)
  );
 
- unsubscribeChat=onSnapshot(messages,snapshot=>{
-  const box=$("chatBox");
-  box.innerHTML="";
+ unsubscribeMessages=onSnapshot(q,snapshot=>{
+  const box=$("messages");
+  box.replaceChildren();
 
-  snapshot.forEach(item=>{
-   const data=item.data();
-   const mine=data.uid===currentUser.uid;
+  snapshot.docs.reverse().forEach(messageDoc=>{
+   const data=messageDoc.data();
+   const item=document.createElement("div");
+   item.className="message";
 
-   const message=document.createElement("div");
-   message.className="message"+(mine?" mine":"");
+   const author=document.createElement("b");
+   author.textContent=clean(data.name||"User",40)+
+    (data.username?"  @"+clean(data.username,20):"");
 
-   const sender=document.createElement("small");
-   sender.textContent=data.name || "User";
+   const content=document.createElement("div");
+   content.textContent=clean(data.text,2000);
 
-   const body=document.createElement("div");
-   body.textContent=data.text || "";
+   const time=document.createElement("small");
+   time.textContent=data.createdAt?.toDate
+    ?data.createdAt.toDate().toLocaleString()
+    :"Just now";
 
-   message.append(sender,body);
-   box.appendChild(message);
+   item.append(author,content,time);
+   box.appendChild(item);
   });
-
   box.scrollTop=box.scrollHeight;
-
- },error=>{
-  console.error(error);
-  toast("Chat error: "+error.message);
- });
+ },error=>status("Message loading failed: "+error.message,true));
 }
 
-// SEND MESSAGE
-
-async function sendMessage(){
- const input=$("messageInput");
- const text=input.value.trim();
-
- if(!text || !currentUser) return;
-
- if(text.length>2000){
-  toast("Message too long");
-  return;
+$("sendBtn").onclick=async()=>{
+ if(!currentUser||!currentProfile){
+  status("முதலில் profile complete செய்யவும்.",true);return;
  }
+ const text=clean($("messageInput").value,2000);
+ if(!text){status("Message காலியாக இருக்கக்கூடாது.",true);return}
 
- input.value="";
-
- try {
+ try{
+  $("sendBtn").disabled=true;
   await addDoc(collection(db,"globalMessages"),{
    uid:currentUser.uid,
-   name:currentProfile.name,
-   username:currentProfile.username,
+   name:clean(currentProfile.name,40)||"User",
+   username:clean(currentProfile.username,20)||"user",
    text,
    createdAt:serverTimestamp()
   });
- } catch(error) {
-  console.error(error);
-  input.value=text;
-  toast("Message failed: "+error.message);
+  $("messageInput").value="";
+  status("Message sent!");
+ }catch(error){
+  status("Message failed: "+error.message,true);
+ }finally{$("sendBtn").disabled=false}
+};
+
+$("messageInput").addEventListener("keydown",event=>{
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  $("sendBtn").click();
  }
-}
-
-$("sendMessage").addEventListener("click",sendMessage);
-
-$("messageInput").addEventListener("keydown",e=>{
- if(e.key==="Enter") sendMessage();
 });
 
-// SEARCH PEOPLE
+/* LOGIN STATE */
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+ hide("loginBox");
+ hide("profileBox");
+ hide("appBox");
+ hide("logoutBtn");
 
-let searchTimer;
+ if(unsubscribeMessages){
+  unsubscribeMessages();
+  unsubscribeMessages=null;
+ }
 
-$("searchUser").addEventListener("input",()=>{
- clearTimeout(searchTimer);
- searchTimer=setTimeout(searchPeople,400);
-});
-
-async function searchPeople(){
- const term=$("searchUser").value.trim().toLowerCase();
- const list=$("peopleList");
- list.innerHTML="";
-
- if(term.length<2){
-  list.textContent="Type at least 2 characters to search.";
+ if(!user){
+  currentProfile=null;
+  show("loginBox");
+  status("Phone number மூலம் login செய்யவும்.");
   return;
  }
 
- try {
-  const q=query(
-   collection(db,"users"),
-   where("username",">=",term),
-   where("username","<=",term+"\uf8ff"),
-   limit(20)
-  );
+ try{
+  status("Loading profile...");
+  const userRef=doc(db,"users",user.uid);
+  const snap=await getDoc(userRef);
 
-  const results=await getDocs(q);
+  if(snap.exists()){
+   currentProfile=snap.data();
 
-  if(results.empty){
-   list.textContent="No users found.";
-   return;
+   if(!currentProfile.name||!currentProfile.username){
+    $("profileHeading").textContent="Complete your profile";
+    fillProfileForm(currentProfile);
+    show("profileBox");
+    show("logoutBtn");
+    status("Profile details complete செய்யவும்.");
+    return;
+   }
+
+   displayProfile(currentProfile);
+   show("appBox");
+   show("logoutBtn");
+   startMessages();
+   status("Welcome to TEXT ME!");
+  }else{
+   currentProfile=null;
+   $("profileHeading").textContent="Create your profile";
+   fillProfileForm({});
+   show("profileBox");
+   show("logoutBtn");
+   status("உங்கள் profile உருவாக்கவும்.");
   }
-
-  results.forEach(result=>{
-   const user=result.data();
-   if(user.uid===currentUser.uid) return;
-
-   const row=document.createElement("div");
-   row.className="userrow";
-
-   const img=document.createElement("img");
-   img.className="avatar";
-   img.src=safeImage(user.photoURL) ||
-   "https://placehold.co/100x100/222/fff?text=TM";
-
-   const info=document.createElement("div");
-   info.className="info";
-
-   const name=document.createElement("strong");
-   name.textContent=user.name || "User";
-
-   const username=document.createElement("p");
-   username.textContent="@"+(user.username || "");
-
-   info.append(name,username);
-   row.append(img,info);
-   list.append(row);
-  });
-
- } catch(error) {
-  console.error(error);
-  toast("Search error: "+error.message);
- }
-}
-
-// LOGOUT
-
-$("logout").addEventListener("click",async()=>{
- try {
-  await signOut(auth);
- } catch(error) {
-  toast(error.message);
+ }catch(error){
+  status("Profile loading failed: "+error.message,true);
  }
 });
 
-function cleanup(){
- if(unsubscribeChat){
-  unsubscribeChat();
-  unsubscribeChat=null;
- }
-}
-
+/* LOGOUT */
+$("logoutBtn").onclick=async()=>{
+ try{await signOut(auth);status("Logged out.")}
+ catch(error){status("Logout failed: "+error.message,true)}
+};
 </script>
 </body>
 </html>
