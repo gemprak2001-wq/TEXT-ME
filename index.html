@@ -1,327 +1,760 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#000000">
 <title>TEXT ME</title>
+
 <style>
-:root{--bg:#000;--panel:#111;--white:#f5f5f5;--muted:#aaa;--line:#333;--green:#25d366}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
-header{padding:22px 18px 12px;text-align:center}
-h1{margin:0;letter-spacing:3px;font-size:28px}
-header p{color:var(--muted);font-size:13px}
-main{max-width:620px;margin:auto;padding:12px 16px 40px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:17px;margin:12px 0}
-h2{margin:0 0 12px;font-size:19px}
-h3{font-size:15px;margin:14px 0 8px}
-button{background:white;border:0;border-radius:12px;padding:12px 16px;font-weight:bold;color:#111;cursor:pointer}
-button:disabled{opacity:.45}
-.secondary{background:#292929;color:white;border:1px solid #555}
-.danger{background:#8b2020;color:white}
-input,textarea{width:100%;padding:13px;border-radius:10px;border:1px solid #444;background:#080808;color:white;margin:7px 0 12px}
-textarea{min-height:75px;resize:vertical}
-.muted{color:var(--muted);font-size:13px}
-.hidden{display:none!important}
-.chatlog{height:300px;overflow:auto;border:1px solid #333;border-radius:12px;padding:10px;margin:12px 0}
-.msg{padding:9px 10px;margin:7px 0;background:#252525;border-radius:10px;overflow-wrap:anywhere}
-.msg.mine{background:#173326;margin-left:24px}
-.msg small{display:block;color:#aaa;font-size:11px;margin-bottom:4px}
-.row{display:flex;gap:8px;align-items:center}
-.row input{flex:1;min-width:0}
-.status{font-size:13px;color:#ccc;min-height:20px;margin-top:8px}
-#recaptcha-container{min-height:78px;margin:10px 0;display:block}
-#recaptcha-container iframe{max-width:100%}
-.avatar{width:75px;height:75px;border-radius:50%;object-fit:cover;background:#333;border:2px solid #777;cursor:pointer}
-.profile-top{display:flex;align-items:center;gap:15px;margin-bottom:15px}
-.photo-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.96);z-index:9999;align-items:center;justify-content:center;flex-direction:column;padding:20px}
-.photo-modal.open{display:flex}
-.photo-modal img{max-width:95%;max-height:65vh;object-fit:contain;border-radius:12px}
-.modal-close{position:absolute;top:18px;right:20px;background:#292929;color:white;font-size:22px}
-.modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
-.presence{font-size:12px;margin:5px 0;color:#aaa}
-.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:5px}
-.offline-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:5px}
-.item{padding:11px;border:1px solid #333;border-radius:12px;margin:8px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.item-main{min-width:0;flex:1}
-.item-main strong{display:block;overflow-wrap:anywhere}
-.item-actions{display:flex;gap:6px;flex-wrap:wrap}
-.item-actions button{padding:9px 11px;font-size:12px}
-#privateChatPanel .chatlog{height:350px}
-#typingText{min-height:18px;color:#aaa;font-size:12px}
-.back-btn{margin-bottom:10px}
-.empty{color:#888;font-size:13px;padding:8px}
+:root {
+  --bg:#000000;
+  --panel:#111111;
+  --panel2:#1c1c1c;
+  --white:#ffffff;
+  --muted:#999999;
+  --line:#303030;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--white);
+  font-family:Arial,sans-serif;
+}
+
+button,input,textarea {font:inherit}
+
+button {
+  cursor:pointer;
+  border:1px solid white;
+  border-radius:10px;
+  padding:13px;
+  background:white;
+  color:black;
+  font-weight:bold;
+}
+
+input,textarea {
+  width:100%;
+  padding:14px;
+  background:var(--panel2);
+  border:1px solid var(--line);
+  color:white;
+  border-radius:10px;
+  outline:none;
+}
+
+input:focus,textarea:focus {
+  border-color:white;
+}
+
+.hidden {display:none!important}
+
+.screen {
+  width:100%;
+  max-width:500px;
+  min-height:100vh;
+  margin:auto;
+  padding:22px;
+}
+
+.logo {
+  color:white;
+  font-size:36px;
+  font-weight:900;
+  letter-spacing:3px;
+  text-align:center;
+  margin:35px 0 8px;
+}
+
+.sub {
+  text-align:center;
+  color:var(--muted);
+  margin-bottom:35px;
+}
+
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:17px;
+  padding:20px;
+  margin:15px 0;
+}
+
+h2 {font-size:21px}
+
+.field {margin:14px 0}
+
+.field label {
+  display:block;
+  color:var(--muted);
+  margin-bottom:8px;
+  font-size:13px;
+}
+
+.full {width:100%}
+
+.status {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  margin:12px 0;
+}
+
+header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:15px 0;
+  border-bottom:1px solid var(--line);
+}
+
+header .brand {
+  font-size:25px;
+  font-weight:900;
+  color:white;
+  letter-spacing:2px;
+}
+
+.avatar {
+  width:45px;
+  height:45px;
+  border-radius:50%;
+  object-fit:cover;
+  background:#333;
+}
+
+.tabs {
+  display:flex;
+  gap:8px;
+  margin:18px 0;
+}
+
+.tabs button {
+  flex:1;
+  background:var(--panel2);
+  color:white;
+  border:1px solid var(--line);
+  font-size:12px;
+}
+
+.tabs button.active {
+  background:white;
+  color:black;
+}
+
+.section-title {
+  font-size:17px;
+  font-weight:bold;
+  margin:20px 0 12px;
+}
+
+.chatbox {
+  height:45vh;
+  overflow-y:auto;
+  padding:12px;
+  background:#090909;
+  border-radius:12px;
+  border:1px solid var(--line);
+}
+
+.message {
+  background:#242424;
+  padding:11px;
+  border-radius:12px;
+  margin:9px 0;
+  max-width:85%;
+  overflow-wrap:anywhere;
+}
+
+.message.mine {
+  background:#ffffff;
+  color:#000000;
+  margin-left:auto;
+}
+
+.message small {
+  display:block;
+  color:#aaa;
+  font-size:11px;
+  margin-bottom:5px;
+}
+
+.message.mine small {color:#555}
+
+.sendrow {
+  display:flex;
+  gap:8px;
+  margin-top:10px;
+}
+
+.sendrow input {
+  flex:1;
+  min-width:0;
+}
+
+.sendrow button {width:65px}
+
+.userrow {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  background:var(--panel);
+  border-radius:12px;
+  padding:12px;
+  margin:9px 0;
+}
+
+.userrow .info {
+  flex:1;
+  min-width:0;
+}
+
+.userrow p {
+  margin:5px 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+#toast {
+  position:fixed;
+  bottom:20px;
+  left:50%;
+  transform:translateX(-50%);
+  background:#222;
+  color:white;
+  padding:13px 20px;
+  border-radius:12px;
+  display:none;
+  z-index:10;
+  max-width:90%;
+}
+
+a {color:white}
 </style>
 </head>
+
 <body>
-<header><h1>TEXT ME</h1><p>Chat • Connect • Play</p></header>
-<main>
-<section class="panel" id="loginPanel">
-<h2>Phone Login</h2><p class="muted">Enter phone number with country code (+91).</p>
-<input id="phone" type="tel" placeholder="+91XXXXXXXXXX">
-<div id="recaptcha-container"></div>
-<button id="sendOtp">Send OTP</button>
-<div id="otpArea" class="hidden"><input id="otp" inputmode="numeric" placeholder="Enter 6-digit OTP"><button id="verifyOtp">Verify OTP</button></div>
-<div class="status" id="loginStatus"></div>
-</section>
 
-<section class="panel hidden" id="profilePanel">
-<h2>Create Your Profile</h2><p class="muted">Welcome to TEXT ME! Set up your profile.</p>
-<div class="profile-top"><img id="previewPhoto" class="avatar" alt="Profile"><div><strong id="profilePhone"></strong><p class="muted">Your personal profile</p></div></div>
-<label>Username</label><input id="username" maxlength="25" placeholder="Enter your name">
-<label>About / Bio</label><textarea id="bio" maxlength="150" placeholder="Write something about yourself..."></textarea>
-<label>Profile Photo URL (optional)</label><input id="photoUrl" type="url" placeholder="https://example.com/photo.jpg">
-<label>Upload Profile Photo</label><input id="photoFile" type="file" accept="image/*">
-<button id="saveProfile">Save Profile</button><div class="status" id="profileStatus"></div>
-</section>
+<div id="loginScreen" class="screen">
+  <div class="logo">TEXT ME</div>
+  <div class="sub">Connect. Chat. Share.</div>
 
-<section class="panel hidden" id="chatPanel">
-<div class="row" style="justify-content:space-between"><h2>TEXT ME</h2><button class="secondary" id="logout">Sign out</button></div>
-<div class="profile-top">
-<img id="chatPhoto" class="avatar" alt="Profile">
-<div><strong id="chatUsername"></strong><p class="muted" id="chatBio"></p><p class="presence" id="myPresence">Checking status...</p><button class="secondary" id="editProfile">Edit Profile</button></div>
+  <div class="card">
+    <h2>Welcome Back 👋</h2>
+    <p style="color:var(--muted)">Login with your mobile number</p>
+
+    <div class="field">
+      <label>Mobile Number</label>
+      <input id="phone" type="tel" placeholder="+91 9876543210">
+    </div>
+
+    <div id="recaptcha-container"></div>
+
+    <button id="sendOtp" class="full">SEND OTP</button>
+
+    <div id="otpArea" class="hidden">
+      <div class="field">
+        <label>Enter OTP</label>
+        <input id="otp" type="number" placeholder="6 digit OTP">
+      </div>
+      <button id="verifyOtp" class="full">VERIFY OTP</button>
+    </div>
+
+    <div id="loginStatus" class="status"></div>
+  </div>
 </div>
-<div class="panel">
-<h2>Find Friends</h2>
-<p class="muted">Search exact username or full phone number with country code.</p>
-<div class="row"><input id="friendSearch" placeholder="Username or +91XXXXXXXXXX"><button id="searchFriends">Search</button></div>
-<div id="searchResults"><p class="empty">Search for TEXT ME members.</p></div>
-</div>
-<div class="panel">
-<h2>Friend Requests</h2><div id="requestList"><p class="empty">No requests loaded.</p></div>
-</div>
-<div class="panel">
-<h2>My Friends</h2><div id="friendList"><p class="empty">Your friends will appear here.</p></div>
-</div>
-<div class="panel">
-<h2>Global Chat</h2>
-<div class="chatlog" id="chatLog"></div>
-<div class="row"><input id="message" placeholder="Write a message..."><button id="sendMessage">Send</button></div>
-<div class="status" id="chatStatus"></div>
-</div>
-</section>
 
-<section class="panel hidden" id="privateChatPanel">
-<button class="secondary back-btn" id="backToFriends">← Back to friends</button>
-<h2 id="privateChatTitle">Private Chat</h2><p class="presence" id="privatePresence"></p>
-<div class="chatlog" id="privateChatLog"></div>
-<div id="typingText"></div>
-<div class="row"><input id="privateMessage" placeholder="Message privately..."><button id="sendPrivateMessage">Send</button></div>
-<div class="status" id="privateChatStatus"></div>
-</section>
+<div id="profileScreen" class="screen hidden">
+  <div class="logo">TEXT ME</div>
+  <div class="sub">Create your profile</div>
 
-<section class="panel"><h2>About TEXT ME</h2><p class="muted">Chat • Connect • Play. Your social world starts here.</p></section>
-</main>
+  <div class="card">
+    <div class="field">
+      <label>Your Name</label>
+      <input id="profileName" placeholder="Enter your name">
+    </div>
 
-<div class="photo-modal" id="photoModal"><button class="modal-close" id="closePhoto">✕</button><img id="fullPhoto" alt="Full Profile Photo"><div class="modal-actions"><button id="changePhoto">Change Photo</button><button class="danger" id="removePhoto">Remove Photo</button></div></div>
+    <div class="field">
+      <label>Username</label>
+      <input id="username" placeholder="@username">
+    </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script>
-const firebaseConfig={
-apiKey:"AIzaSyD676Bldk3l98NFML78MRbkr-zMhL5bsZY",
-authDomain:"text-me-d6d5d.firebaseapp.com",
-projectId:"text-me-d6d5d",
-storageBucket:"text-me-d6d5d.firebasestorage.app",
-messagingSenderId:"569174258565",
-appId:"1:569174258565:web:22e79401140dd99de3caec",
-measurementId:"G-RT7D5K48WR"
+    <div class="field">
+      <label>Profile Photo URL</label>
+      <input id="photoURL" placeholder="https://example.com/photo.jpg">
+    </div>
+
+    <div class="field">
+      <label>Bio</label>
+      <textarea id="bio" placeholder="Tell something about yourself"></textarea>
+    </div>
+
+    <button id="saveProfile" class="full">CREATE PROFILE</button>
+    <div id="profileStatus" class="status"></div>
+  </div>
+</div>
+
+<div id="appScreen" class="screen hidden">
+
+  <header>
+    <div class="brand">TEXT ME</div>
+    <img id="myAvatar" class="avatar" alt="Profile">
+  </header>
+
+  <div class="tabs">
+    <button class="active" data-tab="chats">CHATS</button>
+    <button data-tab="people">PEOPLE</button>
+    <button data-tab="profile">PROFILE</button>
+  </div>
+
+  <section id="chatsSection">
+    <div class="section-title">GLOBAL CHAT</div>
+    <p style="color:var(--muted);font-size:12px">
+      Public room – messages are visible to all signed-in users.
+    </p>
+
+    <div id="chatBox" class="chatbox"></div>
+
+    <div class="sendrow">
+      <input id="messageInput" placeholder="Type a message...">
+      <button id="sendMessage">➤</button>
+    </div>
+  </section>
+
+  <section id="peopleSection" class="hidden">
+    <div class="section-title">FIND PEOPLE</div>
+    <input id="searchUser" placeholder="Search username...">
+    <div id="peopleList"></div>
+  </section>
+
+  <section id="myProfileSection" class="hidden">
+    <div class="section-title">MY PROFILE</div>
+    <div class="card">
+      <img id="profileAvatar" class="avatar"
+      style="width:80px;height:80px" alt="Profile">
+      <h2 id="displayName"></h2>
+      <p id="displayUsername"></p>
+      <p id="displayBio" style="color:var(--muted)"></p>
+      <p id="displayPhone" style="color:var(--muted)"></p>
+      <button id="logout" class="full">LOG OUT</button>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+
+import {initializeApp}
+from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+
+import {
+ getAuth,
+ RecaptchaVerifier,
+ signInWithPhoneNumber,
+ onAuthStateChanged,
+ signOut
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+
+import {
+ getFirestore,
+ doc,
+ getDoc,
+ setDoc,
+ collection,
+ addDoc,
+ query,
+ orderBy,
+ limit,
+ onSnapshot,
+ serverTimestamp,
+ where,
+ getDocs
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+ apiKey: "AIzaSyD676Bldk3l98NFML78MRbkr-zMhL5bsZY",
+ authDomain: "text-me-d6d5d.firebaseapp.com",
+ projectId: "text-me-d6d5d",
+ storageBucket: "text-me-d6d5d.firebasestorage.app",
+ messagingSenderId: "569174258565",
+ appId: "1:569174258565:web:22e79401140dd99de3caec",
+ measurementId: "G-RT7D5K48WR"
 };
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();
-let confirmation=null,unsubscribe=null,unsubscribeUsers=null,currentProfile=null;
-let selectedPhotoData='',presenceInterval=null,userPresence={},friendsUnsub=null,requestsUnsub=null;
-let privateMessagesUnsub=null,typingUnsub=null,activeFriend=null,activeChatId=null,typingTimer=null;
-const $=id=>document.getElementById(id);
-function status(id,msg){$(id).textContent=msg}
-function showPanel(id){['loginPanel','profilePanel','chatPanel','privateChatPanel'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
-function setPhoto(el,url){el.src=url||'https://placehold.co/100x100/222/fff?text=TM'}
-function safeText(v){return String(v==null?'':v)}
-function chatIdFor(a,b){return [a,b].sort().join('__')}
-function escapeHtml(s){return safeText(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-/* PRESENCE */
-async function updateMyPresence(isOnline){
-const user=auth.currentUser;if(!user)return;
-try{await db.collection('users').doc(user.uid).set({online:isOnline,lastSeen:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}
-catch(e){console.log('Presence update:',e.message)}
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+let confirmationResult = null;
+let currentUser = null;
+let currentProfile = null;
+let recaptcha = null;
+let unsubscribeChat = null;
+
+const $ = id => document.getElementById(id);
+
+function toast(message) {
+ const el=$("toast");
+ el.textContent=message;
+ el.style.display="block";
+ setTimeout(()=>el.style.display="none",3500);
 }
-function startPresence(user){
-stopPresence();updateMyPresence(true);
-presenceInterval=setInterval(()=>{if(document.visibilityState==='visible')updateMyPresence(true)},30000);
-unsubscribeUsers=db.collection('users').onSnapshot(snapshot=>{
-userPresence={};snapshot.forEach(doc=>userPresence[doc.id]=doc.data());updatePresenceDisplay();
-},e=>console.log('Presence listener:',e.message));
+
+function showScreen(id) {
+ ["loginScreen","profileScreen","appScreen"].forEach(x=>{
+  $(x).classList.add("hidden");
+ });
+ $(id).classList.remove("hidden");
 }
-function stopPresence(){
-if(presenceInterval){clearInterval(presenceInterval);presenceInterval=null}
-if(unsubscribeUsers){unsubscribeUsers();unsubscribeUsers=null}
+
+function setStatus(id,message) {
+ $(id).textContent=message;
 }
-document.addEventListener('visibilitychange',()=>{if(auth.currentUser)updateMyPresence(document.visibilityState==='visible')});
-window.addEventListener('beforeunload',()=>{if(auth.currentUser)updateMyPresence(false)});
-function getPresenceText(uid){
-const d=userPresence[uid];if(!d)return 'Last seen unavailable';
-if(d.online)return 'Online';
-if(d.lastSeen&&d.lastSeen.toDate)return 'Last seen '+d.lastSeen.toDate().toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-return 'Offline';
+
+function safeImage(url) {
+ return typeof url==="string" && /^https:\/\//i.test(url)
+ ? url : "";
 }
-function updatePresenceDisplay(){
-if(!auth.currentUser)return;
-const me=userPresence[auth.currentUser.uid];
-$('myPresence').innerHTML=me&&me.online?'<span class="online-dot"></span>Online':'<span class="offline-dot"></span>'+escapeHtml(getPresenceText(auth.currentUser.uid));
-document.querySelectorAll('[data-presence-uid]').forEach(el=>{
-const uid=el.getAttribute('data-presence-uid'),d=userPresence[uid];
-el.innerHTML=d&&d.online?'<span class="online-dot"></span>Online':'<span class="offline-dot"></span>'+escapeHtml(getPresenceText(uid));
+
+// OTP LOGIN
+
+$("sendOtp").addEventListener("click",async()=>{
+ const phone=$("phone").value.trim();
+
+ if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+  setStatus("loginStatus","Enter number with country code. Example: +919876543210");
+  return;
+ }
+
+ try {
+  $("sendOtp").disabled=true;
+  setStatus("loginStatus","Sending OTP...");
+
+  if(!recaptcha) {
+   recaptcha=new RecaptchaVerifier(auth,"recaptcha-container",{});
+  }
+
+  confirmationResult=await signInWithPhoneNumber(auth,phone,recaptcha);
+
+  $("otpArea").classList.remove("hidden");
+  setStatus("loginStatus","OTP sent successfully!");
+
+ } catch(error) {
+  console.error(error);
+  setStatus("loginStatus",error.message);
+
+  if(recaptcha) {
+   recaptcha.clear();
+   recaptcha=null;
+  }
+ } finally {
+  $("sendOtp").disabled=false;
+ }
 });
-if(activeFriend)$('privatePresence').textContent=getPresenceText(activeFriend.uid);
-}
 
-/* PROFILE PHOTO MODAL */
-function openPhoto(){const src=$('chatPhoto').src;if(!src||src.includes('placehold.co'))return;$('fullPhoto').src=src;$('photoModal').classList.add('open')}
-function closePhoto(){$('photoModal').classList.remove('open')}
-$('chatPhoto').onclick=openPhoto;
-$('previewPhoto').onclick=()=>{const src=$('previewPhoto').src;if(src&&!src.includes('placehold.co')){$('fullPhoto').src=src;$('photoModal').classList.add('open')}};
-$('closePhoto').onclick=closePhoto;$('photoModal').onclick=e=>{if(e.target===$('photoModal'))closePhoto()};
-$('changePhoto').onclick=()=>{closePhoto();$('photoFile').click()};
-$('removePhoto').onclick=async()=>{
-if(!auth.currentUser||!confirm('Remove your profile photo?'))return;
-try{await db.collection('users').doc(auth.currentUser.uid).update({photoUrl:'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-currentProfile.photoUrl='';setPhoto($('chatPhoto'),'');setPhoto($('previewPhoto'),'');$('photoUrl').value='';$('photoFile').value='';closePhoto();status('chatStatus','Profile photo removed.');
-}catch(e){status('chatStatus','Could not remove photo: '+e.message)}
-};
+// VERIFY OTP
 
-/* PHONE LOGIN - render reCAPTCHA safely and show any setup errors */
-let recaptchaVerifier=null,recaptchaWidgetId=null,recaptchaReady=false;
-function initRecaptcha(){
-  try{
-    if(!window.firebase || !firebase.auth || !firebase.auth.RecaptchaVerifier){
-      status('loginStatus','Firebase Auth did not load. Refresh the page and try again.');
-      return;
-    }
-    recaptchaVerifier=new firebase.auth.RecaptchaVerifier('recaptcha-container',{
-      size:'normal',
-      callback:()=>status('loginStatus','Robot check complete. Tap Send OTP.'),
-      'expired-callback':()=>{recaptchaReady=false;status('loginStatus','Robot check expired. Please tick it again.')}
-    });
-    recaptchaVerifier.render().then(id=>{
-      recaptchaWidgetId=id;recaptchaReady=true;
-      status('loginStatus','Complete the robot check, then tap Send OTP.');
-    }).catch(err=>{
-      recaptchaReady=false;
-      status('loginStatus','Robot check could not load: '+(err.message||err));
-      console.error('reCAPTCHA render error:',err);
-    });
-  }catch(err){
-    recaptchaReady=false;
-    status('loginStatus','Robot check setup failed: '+(err.message||err));
-    console.error('reCAPTCHA setup error:',err);
-  }
-}
-initRecaptcha();
-$('sendOtp').onclick=async()=>{
-  const phone=$('phone').value.trim();
-  if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-    status('loginStatus','Enter valid phone number with country code, e.g. +91XXXXXXXXXX.');return;
-  }
-  if(!recaptchaVerifier || !recaptchaReady){
-    status('loginStatus','Robot check is still loading or unavailable. Refresh once; if it still fails, check Firebase authorized domains.');return;
-  }
-  const btn=$('sendOtp');btn.disabled=true;
-  try{
-    status('loginStatus','Sending OTP...');
-    confirmation=await auth.signInWithPhoneNumber(phone,recaptchaVerifier);
-    $('otpArea').classList.remove('hidden');
-    status('loginStatus','OTP sent. Check your SMS.');
-  }catch(e){
-    status('loginStatus','OTP failed: '+(e.message||e));
-    console.error('Phone sign-in error:',e);
-    try{if(window.grecaptcha && recaptchaWidgetId!==null)grecaptcha.reset(recaptchaWidgetId)}catch(resetError){console.warn(resetError)}
-  }finally{btn.disabled=false;}
-};
-$('verifyOtp').onclick=async()=>{
-  try{
-    if(!confirmation)throw new Error('Please request OTP first.');
-    const code=$('otp').value.trim();
-    if(!/^\d{6}$/.test(code))throw new Error('Enter the 6-digit OTP.');
-    await confirmation.confirm(code);
-    status('loginStatus','Phone verified!');
-  }catch(e){status('loginStatus','Verification failed: '+e.message)}
-};
+$("verifyOtp").addEventListener("click",async()=>{
+ const code=$("otp").value.trim();
 
-/* PROFILE */
-async function loadProfile(user){
-try{
-const snap=await db.collection('users').doc(user.uid).get();
-if(!snap.exists){currentProfile=null;$('profilePhone').textContent=user.phoneNumber||'';$('username').value='';$('bio').value='';$('photoUrl').value='';setPhoto($('previewPhoto'),'');showPanel('profilePanel')}
-else{currentProfile=snap.data();showProfile()}
-}catch(e){showPanel('profilePanel');status('profileStatus','Profile error: '+e.message)}
-}
-function showProfile(){
-$('chatUsername').textContent=currentProfile.username||'TEXT ME member';$('chatBio').textContent=currentProfile.bio||'';
-setPhoto($('chatPhoto'),currentProfile.photoUrl);showPanel('chatPanel');startChat();startFriendsAndRequests();updatePresenceDisplay();
-}
-$('photoUrl').addEventListener('input',()=>{selectedPhotoData='';$('photoFile').value='';setPhoto($('previewPhoto'),$('photoUrl').value.trim())});
-$('photoFile').addEventListener('change',()=>{
-const file=$('photoFile').files[0];if(!file)return;
-if(!file.type.startsWith('image/')){status('profileStatus','Please select an image.');return}
-if(file.size>10*1024*1024){status('profileStatus','Choose an image smaller than 10 MB.');$('photoFile').value='';return}
-status('profileStatus','Processing photo...');const reader=new FileReader();
-reader.onload=()=>{const img=new Image();img.onload=()=>{
-try{const canvas=document.createElement('canvas'),scale=Math.min(1,512/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-let data=canvas.toDataURL('image/jpeg',.65);if(data.length>300000)data=canvas.toDataURL('image/jpeg',.45);
-if(data.length>350000){selectedPhotoData='';status('profileStatus','Photo too large. Choose another photo.');return}
-selectedPhotoData=data;$('photoUrl').value='';setPhoto($('previewPhoto'),data);status('profileStatus','Photo ready! Save your profile.');
-}catch(e){status('profileStatus','Photo processing failed.')}
-};img.onerror=()=>status('profileStatus','Could not open this image.');img.src=reader.result};
-reader.onerror=()=>status('profileStatus','Could not read this file.');reader.readAsDataURL(file);
+ if(!/^\d{6}$/.test(code)){
+  setStatus("loginStatus","Enter valid 6 digit OTP");
+  return;
+ }
+
+ try {
+  $("verifyOtp").disabled=true;
+  await confirmationResult.confirm(code);
+  setStatus("loginStatus","Login successful!");
+ } catch(error) {
+  console.error(error);
+  setStatus("loginStatus","OTP verification failed: "+error.message);
+ } finally {
+  $("verifyOtp").disabled=false;
+ }
 });
-$('saveProfile').onclick=async()=>{
-const user=auth.currentUser,username=$('username').value.trim(),bio=$('bio').value.trim(),photoUrl=$('photoUrl').value.trim();
-if(!user){status('profileStatus','Please sign in first.');return}
-if(!username){status('profileStatus','Please enter your username.');return}
-if(photoUrl&&!/^https:\/\//i.test(photoUrl)){status('profileStatus','Photo URL must start with https://');return}
-try{
-status('profileStatus','Saving profile...');
-const profile={username,usernameLower:username.toLowerCase(),bio,photoUrl:selectedPhotoData||photoUrl||(currentProfile&&currentProfile.photoUrl)||'',phone:user.phoneNumber||'',uid:user.uid,online:true,lastSeen:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-await db.collection('users').doc(user.uid).set(profile,{merge:true});currentProfile={...(currentProfile||{}),...profile};selectedPhotoData='';status('profileStatus','Profile saved!');showProfile();
-}catch(e){status('profileStatus','Could not save: '+e.message)}
-};
-$('editProfile').onclick=()=>{
-$('username').value=currentProfile.username||'';$('bio').value=currentProfile.bio||'';const p=currentProfile.photoUrl||'';
-selectedPhotoData=p.startsWith('data:image/')?p:'';$('photoUrl').value=p.startsWith('https://')?p:'';$('photoFile').value='';setPhoto($('previewPhoto'),p);showPanel('profilePanel');
-};
 
-/* GLOBAL CHAT */
+// AUTH
+
+onAuthStateChanged(auth,async user=>{
+ currentUser=user;
+
+ if(!user){
+  cleanup();
+  showScreen("loginScreen");
+  return;
+ }
+
+ try {
+  const snap=await getDoc(doc(db,"users",user.uid));
+
+  if(snap.exists()){
+   currentProfile=snap.data();
+   openApp();
+  } else {
+   showScreen("profileScreen");
+  }
+ } catch(error) {
+  console.error(error);
+  toast("Database error: "+error.message);
+ }
+});
+
+// CREATE PROFILE
+
+$("saveProfile").addEventListener("click",async()=>{
+ const name=$("profileName").value.trim();
+ let username=$("username").value.trim().toLowerCase();
+ const bio=$("bio").value.trim();
+ const photo=safeImage($("photoURL").value.trim());
+
+ username=username.replace(/^@/,"");
+
+ if(!name || !/^[a-z0-9_]{3,20}$/.test(username)){
+  setStatus("profileStatus","Enter name and valid username");
+  return;
+ }
+
+ try {
+  $("saveProfile").disabled=true;
+  setStatus("profileStatus","Creating profile...");
+
+  const usernameRef=doc(db,"usernames",username);
+  const usernameSnap=await getDoc(usernameRef);
+
+  if(usernameSnap.exists()){
+   setStatus("profileStatus","Username already taken");
+   return;
+  }
+
+  const profile={
+   uid:currentUser.uid,
+   name,
+   username,
+   bio,
+   photoURL:photo,
+   phone:currentUser.phoneNumber || "",
+   createdAt:serverTimestamp()
+  };
+
+  await setDoc(doc(db,"users",currentUser.uid),profile);
+  await setDoc(usernameRef,{uid:currentUser.uid});
+
+  currentProfile=profile;
+  openApp();
+
+ } catch(error) {
+  console.error(error);
+  setStatus("profileStatus",error.message);
+ } finally {
+  $("saveProfile").disabled=false;
+ }
+});
+
+// OPEN APP
+
+function openApp(){
+ showScreen("appScreen");
+
+ const photo=safeImage(currentProfile?.photoURL);
+ const placeholder="https://placehold.co/100x100/222/fff?text=TM";
+
+ $("myAvatar").src=photo || placeholder;
+ $("profileAvatar").src=photo || placeholder;
+
+ $("displayName").textContent=currentProfile?.name || "";
+ $("displayUsername").textContent="@"+(currentProfile?.username || "");
+ $("displayBio").textContent=currentProfile?.bio || "";
+ $("displayPhone").textContent=currentProfile?.phone || "";
+
+ startChat();
+}
+
+// NAVIGATION
+
+document.querySelectorAll("[data-tab]").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("[data-tab]").forEach(b=>b.classList.remove("active"));
+  button.classList.add("active");
+
+  $("chatsSection").classList.add("hidden");
+  $("peopleSection").classList.add("hidden");
+  $("myProfileSection").classList.add("hidden");
+
+  const tab=button.dataset.tab;
+
+  if(tab==="chats") $("chatsSection").classList.remove("hidden");
+  if(tab==="people") $("peopleSection").classList.remove("hidden");
+  if(tab==="profile") $("myProfileSection").classList.remove("hidden");
+ });
+});
+
+// REAL TIME CHAT
+
 function startChat(){
-if(unsubscribe)unsubscribe();
-unsubscribe=db.collection('chats').orderBy('createdAt','asc').limitToLast(100).onSnapshot(snap=>{
-const log=$('chatLog');log.innerHTML='';
-snap.forEach(doc=>{const d=doc.data(),el=document.createElement('div');el.className='msg';
-const small=document.createElement('small');small.textContent=d.username||'TEXT ME member';
-const presence=document.createElement('span');presence.className='presence';presence.setAttribute('data-presence-uid',d.uid||'');presence.style.display='block';
-const body=document.createElement('div');body.textContent=d.message||'';el.append(small,presence,body);log.append(el)});
-log.scrollTop=log.scrollHeight;updatePresenceDisplay();
-},e=>status('chatStatus','Chat error: '+e.message));
-}
-$('sendMessage').onclick=async()=>{
-const message=$('message').value.trim();if(!message||!auth.currentUser)return;
-try{await db.collection('chats').add({message,username:currentProfile.username,uid:auth.currentUser.uid,createdAt:firebase.firestore.FieldValue.serverTimestamp()});$('message').value='';status('chatStatus','Sent')}
-catch(e){status('chatStatus','Could not send: '+e.message)}
-};
-$('message').addEventListener('keydown',e=>{if(e.key==='Enter')$('sendMessage').click()});
+ if(unsubscribeChat) unsubscribeChat();
 
-/* FRIENDS AND REQUESTS */
-function startFriendsAndRequests(){
-const uid=auth.currentUser.uid;
-if(friendsUnsub)friendsUnsub();if(requestsUnsub)requestsUnsub();
-friendsUnsub=db.collection('users').doc(uid).collection('friends').onSnapshot(async snap=>{
-const box=$('friendList');box.innerHTML='';
-if(snap.empty){box.innerHTML='<p class="empty">No friends yet. Search by username or phone number above.</p>';return}
-for(const doc of snap.docs){
-const f=doc.data(),row=document.createElement('div');row.className='item';
-const info=document.createElement('div');info.className='item-main';
-const name=document.createElement('strong');name.textContent=f.username||'TEXT ME member';
-const pres=document.createElement('span');pres.className='presence';pres.setAttribute('data-presence-uid',doc.id);pres.textContent=getPresenceText(doc.id);
-info.append(name,pres);const actions=document.createElement('div');actions.className='item-actions';
-const chat=document.createElement('button');chat.textContent='Chat';chat.onclick=()=>open
+ const messages=query(
+  collection(db,"globalMessages"),
+  orderBy("createdAt","asc"),
+  limit(100)
+ );
+
+ unsubscribeChat=onSnapshot(messages,snapshot=>{
+  const box=$("chatBox");
+  box.innerHTML="";
+
+  snapshot.forEach(item=>{
+   const data=item.data();
+   const mine=data.uid===currentUser.uid;
+
+   const message=document.createElement("div");
+   message.className="message"+(mine?" mine":"");
+
+   const sender=document.createElement("small");
+   sender.textContent=data.name || "User";
+
+   const body=document.createElement("div");
+   body.textContent=data.text || "";
+
+   message.append(sender,body);
+   box.appendChild(message);
+  });
+
+  box.scrollTop=box.scrollHeight;
+
+ },error=>{
+  console.error(error);
+  toast("Chat error: "+error.message);
+ });
+}
+
+// SEND MESSAGE
+
+async function sendMessage(){
+ const input=$("messageInput");
+ const text=input.value.trim();
+
+ if(!text || !currentUser) return;
+
+ if(text.length>2000){
+  toast("Message too long");
+  return;
+ }
+
+ input.value="";
+
+ try {
+  await addDoc(collection(db,"globalMessages"),{
+   uid:currentUser.uid,
+   name:currentProfile.name,
+   username:currentProfile.username,
+   text,
+   createdAt:serverTimestamp()
+  });
+ } catch(error) {
+  console.error(error);
+  input.value=text;
+  toast("Message failed: "+error.message);
+ }
+}
+
+$("sendMessage").addEventListener("click",sendMessage);
+
+$("messageInput").addEventListener("keydown",e=>{
+ if(e.key==="Enter") sendMessage();
+});
+
+// SEARCH PEOPLE
+
+let searchTimer;
+
+$("searchUser").addEventListener("input",()=>{
+ clearTimeout(searchTimer);
+ searchTimer=setTimeout(searchPeople,400);
+});
+
+async function searchPeople(){
+ const term=$("searchUser").value.trim().toLowerCase();
+ const list=$("peopleList");
+ list.innerHTML="";
+
+ if(term.length<2){
+  list.textContent="Type at least 2 characters to search.";
+  return;
+ }
+
+ try {
+  const q=query(
+   collection(db,"users"),
+   where("username",">=",term),
+   where("username","<=",term+"\uf8ff"),
+   limit(20)
+  );
+
+  const results=await getDocs(q);
+
+  if(results.empty){
+   list.textContent="No users found.";
+   return;
+  }
+
+  results.forEach(result=>{
+   const user=result.data();
+   if(user.uid===currentUser.uid) return;
+
+   const row=document.createElement("div");
+   row.className="userrow";
+
+   const img=document.createElement("img");
+   img.className="avatar";
+   img.src=safeImage(user.photoURL) ||
+   "https://placehold.co/100x100/222/fff?text=TM";
+
+   const info=document.createElement("div");
+   info.className="info";
+
+   const name=document.createElement("strong");
+   name.textContent=user.name || "User";
+
+   const username=document.createElement("p");
+   username.textContent="@"+(user.username || "");
+
+   info.append(name,username);
+   row.append(img,info);
+   list.append(row);
+  });
+
+ } catch(error) {
+  console.error(error);
+  toast("Search error: "+error.message);
+ }
+}
+
+// LOGOUT
+
+$("logout").addEventListener("click",async()=>{
+ try {
+  await signOut(auth);
+ } catch(error) {
+  toast(error.message);
+ }
+});
+
+function cleanup(){
+ if(unsubscribeChat){
+  unsubscribeChat();
+  unsubscribeChat=null;
+ }
+}
+
+</script>
+</body>
+</html>
