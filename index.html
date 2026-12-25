@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -34,6 +35,9 @@ textarea{min-height:75px;resize:vertical}
 .photo-modal img{max-width:95%;max-height:65vh;object-fit:contain;border-radius:12px}
 .modal-close{position:absolute;top:18px;right:20px;background:#292929;color:white;font-size:22px}
 .modal-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:22px}
+.presence{font-size:12px;margin:5px 0;color:#aaa}
+.online-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#25d366;margin-right:5px}
+.offline-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#888;margin-right:5px}
 </style>
 </head>
 <body>
@@ -96,6 +100,7 @@ textarea{min-height:75px;resize:vertical}
 <div>
 <strong id="chatUsername"></strong>
 <p class="muted" id="chatBio"></p>
+<p class="presence" id="myPresence">Checking status...</p>
 <button class="secondary" id="editProfile">Edit Profile</button>
 </div>
 </div>
@@ -144,9 +149,12 @@ const db=firebase.firestore();
 
 let confirmation=null;
 let unsubscribe=null;
+let unsubscribeUsers=null;
 let currentProfile=null;
 let selectedPhotoData='';
 let removePhotoRequested=false;
+let presenceInterval=null;
+let userPresence={};
 
 const $=id=>document.getElementById(id);
 function status(id,msg){$(id).textContent=msg;}
@@ -160,6 +168,122 @@ $(x).classList.toggle('hidden',x!==id);
 function setPhoto(element,url){
 element.src=url || 'https://placehold.co/100x100/222/fff?text=TM';
 }
+
+/* ONLINE / OFFLINE PRESENCE */
+
+async function updateMyPresence(isOnline){
+const user=auth.currentUser;
+if(!user)return;
+
+try{
+await db.collection('users').doc(user.uid).set({
+online:isOnline,
+lastSeen:firebase.firestore.FieldValue.serverTimestamp()
+},{merge:true});
+}catch(e){
+console.log('Presence update:',e.message);
+}
+}
+
+function startPresence(user){
+stopPresence();
+
+updateMyPresence(true);
+
+presenceInterval=setInterval(()=>{
+if(document.visibilityState==='visible'){
+updateMyPresence(true);
+}
+},30000);
+
+if(unsubscribeUsers)unsubscribeUsers();
+
+unsubscribeUsers=db.collection('users').onSnapshot(snapshot=>{
+userPresence={};
+
+snapshot.forEach(doc=>{
+userPresence[doc.id]=doc.data();
+});
+
+updatePresenceDisplay();
+},e=>{
+console.log('Presence listener:',e.message);
+});
+}
+
+function stopPresence(){
+if(presenceInterval){
+clearInterval(presenceInterval);
+presenceInterval=null;
+}
+if(unsubscribeUsers){
+unsubscribeUsers();
+unsubscribeUsers=null;
+}
+}
+
+document.addEventListener('visibilitychange',()=>{
+if(!auth.currentUser)return;
+
+if(document.visibilityState==='visible'){
+updateMyPresence(true);
+}else{
+updateMyPresence(false);
+}
+});
+
+window.addEventListener('beforeunload',()=>{
+if(auth.currentUser){
+updateMyPresence(false);
+}
+});
+
+function getPresenceText(uid){
+const data=userPresence[uid];
+
+if(!data)return 'Last seen unavailable';
+
+if(data.online){
+return 'Online';
+}
+
+if(data.lastSeen && data.lastSeen.toDate){
+const date=data.lastSeen.toDate();
+return 'Last seen '+date.toLocaleString([],{
+day:'numeric',
+month:'short',
+hour:'2-digit',
+minute:'2-digit'
+});
+}
+
+return 'Offline';
+}
+
+function updatePresenceDisplay(){
+if(!auth.currentUser)return;
+
+const myData=userPresence[auth.currentUser.uid];
+
+if(myData && myData.online){
+$('myPresence').innerHTML='<span class="online-dot"></span>Online';
+}else{
+$('myPresence').innerHTML='<span class="offline-dot"></span>'+getPresenceText(auth.currentUser.uid);
+}
+
+document.querySelectorAll('[data-presence-uid]').forEach(el=>{
+const uid=el.getAttribute('data-presence-uid');
+const data=userPresence[uid];
+
+if(data && data.online){
+el.innerHTML='<span class="online-dot"></span>Online';
+}else{
+el.innerHTML='<span class="offline-dot"></span>'+getPresenceText(uid);
+}
+});
+}
+
+/* PROFILE PHOTO */
 
 function openPhoto(){
 const src=$('chatPhoto').src;
@@ -215,6 +339,8 @@ status('chatStatus','Could not remove photo: '+e.message);
 }
 };
 
+/* PHONE LOGIN */
+
 window.recaptchaVerifier=new firebase.auth.RecaptchaVerifier(
 'recaptcha-container',{size:'normal'}
 );
@@ -240,6 +366,8 @@ await confirmation.confirm($('otp').value.trim());
 status('loginStatus','Phone verified!');
 }catch(e){status('loginStatus','Verification failed: '+e.message);}
 };
+
+/* PROFILE */
 
 async function loadProfile(user){
 try{
@@ -271,6 +399,7 @@ $('chatBio').textContent=currentProfile.bio || '';
 setPhoto($('chatPhoto'),currentProfile.photoUrl);
 showPanel('chatPanel');
 startChat();
+updatePresenceDisplay();
 }
 
 $('photoUrl').addEventListener('input',()=>{
@@ -353,6 +482,8 @@ bio:bio,
 photoUrl:selectedPhotoData || photoUrl || (removePhotoRequested?'':(currentProfile && currentProfile.photoUrl) || ''),
 phone:user.phoneNumber || '',
 uid:user.uid,
+online:true,
+lastSeen:firebase.firestore.FieldValue.serverTimestamp(),
 updatedAt:firebase.firestore.FieldValue.serverTimestamp()
 };
 
@@ -377,6 +508,8 @@ setPhoto($('previewPhoto'),existingPhoto);
 showPanel('profilePanel');
 };
 
+/* CHAT */
+
 function startChat(){
 if(unsubscribe)unsubscribe();
 unsubscribe=db.collection('chats')
@@ -385,18 +518,29 @@ unsubscribe=db.collection('chats')
 .onSnapshot(snap=>{
 const log=$('chatLog');
 log.innerHTML='';
+
 snap.forEach(doc=>{
 const d=doc.data();
 const el=document.createElement('div');
 el.className='msg';
+
 const small=document.createElement('small');
 small.textContent=d.username || 'TEXT ME member';
+
+const presence=document.createElement('span');
+presence.className='presence';
+presence.setAttribute('data-presence-uid',d.uid || '');
+presence.style.display='block';
+
 const body=document.createElement('div');
 body.textContent=d.message || '';
-el.append(small,body);
+
+el.append(small,presence,body);
 log.append(el);
 });
+
 log.scrollTop=log.scrollHeight;
+updatePresenceDisplay();
 },e=>status('chatStatus','Chat error: '+e.message));
 }
 
@@ -419,11 +563,19 @@ $('message').addEventListener('keydown',e=>{
 if(e.key==='Enter')$('sendMessage').click();
 });
 
-$('logout').onclick=()=>auth.signOut();
+$('logout').onclick=async()=>{
+await updateMyPresence(false);
+await auth.signOut();
+};
+
+/* AUTH STATE */
 
 auth.onAuthStateChanged(user=>{
-if(user){loadProfile(user);}
-else{
+if(user){
+startPresence(user);
+loadProfile(user);
+}else{
+stopPresence();
 currentProfile=null;
 selectedPhotoData='';
 if(unsubscribe){unsubscribe();unsubscribe=null;}
